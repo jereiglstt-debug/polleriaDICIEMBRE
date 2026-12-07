@@ -213,7 +213,7 @@ td.r,th.r{text-align:right}
 <section data-v="stock">
   <div class="head"><h2>Stock</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Rubro" id="sseg"></div><button class="btn pri" id="snew">Nuevo producto</button></div></div>
   <div class="kpis" id="skpi"></div>
-  <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th class="r">Stock</th><th class="r">Mínimo</th><th class="r">Precio</th><th class="r">Costo</th><th class="r">Margen</th><th></th></tr></thead><tbody id="stab"></tbody></table></div>
+  <div class="scroll"><table class="stack"><thead id="sthead"></thead><tbody id="stab"></tbody></table></div>
 </section>
 
 <!-- CIERRE -->
@@ -399,9 +399,10 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeDlg()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
 function ask(title,text,ok='Confirmar'){return new Promise(r=>openDlg(`<h3>${esc(title)}</h3><p>${esc(text)}</p><div class="ft"><button class="btn" data-n>Cancelar</button><button class="btn pri" data-y>${esc(ok)}</button></div>`,d=>{d.querySelector('[data-n]').onclick=()=>{closeDlg();r(false)};d.querySelector('[data-y]').onclick=()=>{closeDlg();r(true)}}))}
 function form(title,fields,onOk,extra=''){
-  const h=fields.map(f=>`<div class="f"><label for="f_${f.k}">${esc(f.l)}</label>${f.opts?`<select id="f_${f.k}">${f.opts.map(o=>`<option value="${esc(o[0])}"${o[0]==f.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input id="f_${f.k}" type="${f.t||'text'}" ${f.t==='number'?`step="${f.s||'any'}" min="0" inputmode="decimal"`:''} value="${esc(f.v??'')}" ${f.ph?`placeholder="${esc(f.ph)}"`:''}>`}${f.hint?`<small class="mut">${esc(f.hint)}</small>`:''}</div>`).join('');
+  const h=fields.map(f=>`<div class="f"${f.noPol?' data-nopol':''}><label for="f_${f.k}">${esc(f.l)}</label>${f.opts?`<select id="f_${f.k}">${f.opts.map(o=>`<option value="${esc(o[0])}"${o[0]==f.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input id="f_${f.k}" type="${f.t||'text'}" ${f.t==='number'?`step="${f.s||'any'}" min="0" inputmode="decimal"`:''} value="${esc(f.v??'')}" ${f.ph?`placeholder="${esc(f.ph)}"`:''}>`}${f.hint?`<small class="mut">${esc(f.hint)}</small>`:''}</div>`).join('');
   openDlg(`<h3>${esc(title)}</h3><form id="fx">${h}<div class="ft">${extra}<button type="button" class="btn" data-n>Cancelar</button><button class="btn pri">Guardar</button></div></form>`,d=>{
     d.querySelector('[data-n]').onclick=closeDlg;
+    const ar=d.querySelector('#f_area');if(ar){const tg=()=>d.querySelectorAll('[data-nopol]').forEach(x=>x.hidden=ar.value==='polleria');ar.addEventListener('change',tg);tg()}
     d.querySelector('#fx').onsubmit=e=>{e.preventDefault();const o={};fields.forEach(f=>{const v=d.querySelector('#f_'+f.k).value;o[f.k]=f.t==='number'?num(v):v.trim()});if(onOk(o)!==false)closeDlg()};
   });
 }
@@ -419,7 +420,7 @@ function header(){const t=today(),d=pdate(t),s=sum(daySales(t));$('#hdate').text
 function rVender(){
   const q=$('#vq').value.trim().toLowerCase();
   const list=sellable().filter(p=>(vArea==='todo'||areaOf(p.area)===vArea)&&(!q||p.name.toLowerCase().includes(q)));
-  $('#vgrid').innerHTML=list.length?list.map(p=>{const low=p.stock<=(p.min||0);return `<button class="pt${p.area==='polleria'?' po':''}" data-id="${esc(p.id)}"><span class="cat" style="--c:${AC(p.area)}">${esc(AN(p.area))}</span><b>${esc(p.name)}</b><small class="${low?'low':''}">${p.stock<=0?'Sin stock':'Quedan '+esc(qf(p,p.stock))}</small><span class="pr num">${$m(p.price)}${p.unit==='kg'?'<small> /kg</small>':''}</span></button>`}).join(''):`<div class="empty" style="grid-column:1/-1">${P.length?'No hay productos con ese nombre.':'Todavía no cargaste productos. Andá a <a href="#stock">Stock</a> para agregarlos.'}</div>`;
+  $('#vgrid').innerHTML=list.length?list.map(p=>{const low=p.stock<=(p.min||0);return `<button class="pt${p.area==='polleria'?' po':''}" data-id="${esc(p.id)}"><span class="cat" style="--c:${AC(p.area)}">${esc(AN(p.area))}</span><b>${esc(p.name)}</b>${p.area==='polleria'?'<small>Por kilo</small>':`<small class="${low?'low':''}">${p.stock<=0?'Sin stock':'Quedan '+esc(qf(p,p.stock))}</small>`}<span class="pr num">${$m(p.price)}${p.unit==='kg'?'<small> /kg</small>':''}</span></button>`}).join(''):`<div class="empty" style="grid-column:1/-1">${P.length?'No hay productos con ese nombre.':'Todavía no cargaste productos. Andá a <a href="#stock">Stock</a> para agregarlos.'}</div>`;
   $('#vsub').textContent=sellable().length+' productos a la venta';
   rTicket();
   const t=today(),ds=daySales(t).sort((a,b)=>b.ts-a.ts),s=sum(ds);
@@ -464,7 +465,7 @@ const clearSplit=()=>$$('#tsplit input').forEach(i=>i.value='');
 $('#tclr').onclick=()=>{cart=[];$('#tpaga').value='';clearSplit();rTicket()};
 $('#vq').addEventListener('input',rVender);
 $('#vseg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){vArea=b.dataset.a;$$('#vseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));rVender()}});
-async function moveStock(items,sign){for(const i of items){if(prod(i.pid))await St.adj(i.pid,sign*i.qty)}}
+async function moveStock(items,sign){for(const i of items){const p=prod(i.pid);if(p&&areaOf(p.area)!=='polleria')await St.adj(i.pid,sign*i.qty)}}
 $('#tgo').onclick=async()=>{
   if(!cart.length)return;const t=today();
   if(C[t]&&!await ask('La caja de hoy ya está cerrada','Si cobrás esta venta, vas a tener que volver a guardar el cierre de hoy.','Cobrar igual'))return;
@@ -482,6 +483,14 @@ $('#vlist').addEventListener('click',async e=>{const id=e.target.dataset.anu;if(
 /* ---------- STOCK ---------- */
 function rStock(){
   const list=P.filter(p=>!p.raw&&areaOf(p.area)===sArea).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+  if(sArea==='polleria'){
+    const mgs=list.filter(p=>p.price&&p.cost).map(p=>(p.price-p.cost)/p.price*100);
+    $('#skpi').innerHTML=`<div class="kpi"><small>Cortes a la venta</small><b>${list.length}</b></div><div class="kpi"><small>Margen promedio</small><b class="num">${mgs.length?Math.round(mgs.reduce((a,b)=>a+b,0)/mgs.length)+' %':'—'}</b></div>`;
+    $('#sthead').innerHTML='<tr><th>Corte</th><th class="r">Precio</th><th class="r">Costo</th><th class="r">Margen</th><th></th></tr>';
+    $('#stab').innerHTML=list.length?list.map(p=>{const mg=p.price&&p.cost?Math.round((p.price-p.cost)/p.price*100):null;
+      return `<tr><td data-l="Corte"><b>${esc(p.name)}</b></td><td data-l="Precio" class="r num">${$m(p.price)}${p.unit==='kg'?'/kg':''}</td><td data-l="Costo" class="r num">${$m(p.cost)}${p.unit==='kg'?'/kg':''}</td><td data-l="Margen" class="r num">${mg==null?'':mg+' %'}</td><td class="r"><div class="acts"><button class="btn sm" data-ed="${esc(p.id)}">Editar</button></div></td></tr>`}).join(''):`<tr><td colspan="5"><div class="empty">No hay cortes cargados. Tocá “Nuevo producto”.</div></td></tr>`;
+    return}
+  $('#sthead').innerHTML='<tr><th>Producto</th><th class="r">Stock</th><th class="r">Mínimo</th><th class="r">Precio</th><th class="r">Costo</th><th class="r">Margen</th><th></th></tr>';
   const low=list.filter(p=>!p.raw&&p.stock<=(p.min||0));
   const val=list.reduce((a,p)=>a+Math.max(0,p.stock)*(p.cost||0),0),vv=list.reduce((a,p)=>a+(p.raw?0:Math.max(0,p.stock)*(p.price||0)),0);
   $('#skpi').innerHTML=`<div class="kpi${low.length?' hot':''}"><small>Bajo el mínimo</small><b>${low.length} ${low.length===1?'producto':'productos'}</b></div><div class="kpi"><small>Mercadería a costo</small><b class="num">${$m(val)}</b></div><div class="kpi"><small>Valor a precio de venta</small><b class="num">${$m(vv)}</b></div>`;
@@ -490,8 +499,9 @@ function rStock(){
 }
 $('#sseg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){sArea=b.dataset.a;$$('#sseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));rStock()}});
 function editProd(p){const n=!p;p=p||{area:sArea,unit:sArea==='polleria'?'kg':'u',stock:0,min:0,price:0,cost:0};
-  form(n?'Nuevo producto':'Editar producto',[{k:'name',l:'Nombre',v:p.name,ph:'Ej: Milanesa de pollo'},{k:'area',l:'Rubro',v:p.area,opts:AREAS.map(a=>[a[0],a[1]])},{k:'unit',l:'Se vende por',v:p.unit,opts:[['kg','Kilo'],['u','Unidad']]},{k:'price',l:'Precio de venta ($)',t:'number',v:p.price},{k:'cost',l:'Costo ($)',t:'number',v:p.cost,hint:'Lo que te cuesta a vos, por kilo o unidad'},{k:'stock',l:'Stock actual',t:'number',v:p.stock},{k:'min',l:'Avisar cuando quede menos de',t:'number',v:p.min}],o=>{
+  form(n?'Nuevo producto':'Editar producto',[{k:'name',l:'Nombre',v:p.name,ph:'Ej: Milanesa de pollo'},{k:'area',l:'Rubro',v:p.area,opts:AREAS.map(a=>[a[0],a[1]])},{k:'unit',l:'Se vende por',v:p.unit,opts:[['kg','Kilo'],['u','Unidad']]},{k:'price',l:'Precio de venta ($)',t:'number',v:p.price},{k:'cost',l:'Costo ($)',t:'number',v:p.cost,hint:'Lo que te cuesta a vos, por kilo o unidad'},{k:'stock',l:'Stock actual',t:'number',v:p.stock,noPol:1},{k:'min',l:'Avisar cuando quede menos de',t:'number',v:p.min,noPol:1}],o=>{
     if(!o.name){toast('Falta el nombre');return false}
+    if(o.area==='polleria'){o.stock=p.area==='polleria'?p.stock:0;o.min=0}
     const id=p.id||uid('p');St.set('products',id,{...p,...o,raw:!!p.raw}).then(()=>toast(n?'Producto agregado':'Cambios guardados'),err)},
     n?'':'<button type="button" class="btn" id="fdel" style="margin-right:auto;color:var(--redk)">Eliminar</button>');
   const d=$('#fdel');if(d)d.onclick=async()=>{closeDlg();if(await ask('Eliminar '+p.name,'El producto deja de aparecer. Las ventas ya hechas quedan en el historial.','Eliminar'))St.del('products',p.id).then(()=>toast('Producto eliminado'),err)};
