@@ -15,7 +15,7 @@
    COLOUR white tile ground, tomato red sign, yolk yellow accent, charcoal ink; night = shop after closing
    TYPE Lilita One (shop-sign lettering) + Rubik
    LAYOUT laptop: products left, ticket right; phone: products, then ticket with a sticky total bar */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16100d);--ink:light-dark(#1d1512,#f6eee5);--mut:light-dark(#6b5d53,#b8a698);--red:light-dark(#d2301d,#e5492f);--redk:light-dark(#a8200f,#ff7a5f);--yolk:light-dark(#ffc21a,#f2b200);--tile:light-dark(#fff5d6,#2a1e15);--pan:light-dark(#faf6f1,#1f1611);--line:light-dark(#e8ddd1,#3b2d24);--paper:light-dark(#fffdf8,#241a14);--blue:light-dark(#1f56b8,#7aa6ff)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16100d);--ink:light-dark(#1d1512,#f6eee5);--mut:light-dark(#6b5d53,#b8a698);--red:light-dark(#d2301d,#e5492f);--redk:light-dark(#a8200f,#ff7a5f);--yolk:light-dark(#ffc21a,#f2b200);--tile:light-dark(#fff5d6,#2a1e15);--pan:light-dark(#faf6f1,#1f1611);--line:light-dark(#e8ddd1,#3b2d24);--paper:light-dark(#fffdf8,#241a14);--blue:light-dark(#1f56b8,#7aa6ff);--gol:light-dark(#d8418a,#f07ab3);--lim:light-dark(#1b8fc4,#5cc3f0);--beb:light-dark(#6a3fc9,#a68af0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -117,6 +117,9 @@ td.r,th.r{text-align:right}
 .pt b{font-weight:600;line-height:1.2}
 .pt .pr{font-family:"Lilita One",sans-serif;font-size:20px;margin-top:auto}
 .pt small{font-size:13px;color:var(--mut)}
+
+.pt .cat{font-size:12px;font-weight:600;color:var(--mut)}
+.pt .cat::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:5px}
 .pt small.low{color:var(--redk);font-weight:600}
 .tk{position:sticky;top:72px;background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:6px 6px 0 0;padding:18px 18px 26px;box-shadow:0 10px 24px -18px #0006;--z:var(--paper)}
 .tk::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:10px;background:linear-gradient(135deg,var(--z) 50%,#0000 50%) 0 0/14px 10px,linear-gradient(225deg,var(--z) 50%,#0000 50%) 0 0/14px 10px}
@@ -154,7 +157,6 @@ td.r,th.r{text-align:right}
     <div>
       <div class="bar">
         <div class="seg" role="group" aria-label="Rubro" id="vseg">
-          <button data-a="todo" aria-pressed="true">Todo</button><button data-a="polleria" aria-pressed="false">Pollería</button><button data-a="mercado" aria-pressed="false">Minimercado</button>
         </div>
         <input type="search" id="vq" placeholder="Buscar producto…" aria-label="Buscar producto">
       </div>
@@ -197,7 +199,7 @@ td.r,th.r{text-align:right}
 .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
 </style>
 <section data-v="stock">
-  <div class="head"><h2>Stock</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Rubro" id="sseg"><button data-a="polleria" aria-pressed="true">Pollería</button><button data-a="mercado" aria-pressed="false">Minimercado</button></div><button class="btn pri" id="snew">Nuevo producto</button></div></div>
+  <div class="head"><h2>Stock</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Rubro" id="sseg"></div><button class="btn pri" id="snew">Nuevo producto</button></div></div>
   <div class="kpis" id="skpi"></div>
   <div class="scroll"><table class="stack"><thead><tr><th>Producto</th><th class="r">Stock</th><th class="r">Mínimo</th><th class="r">Precio</th><th class="r">Costo</th><th class="r">Margen</th><th></th></tr></thead><tbody id="stab"></tbody></table></div>
 </section>
@@ -317,7 +319,7 @@ tr.det td{background:var(--pan);font-size:14px}
 <section data-v="historial">
   <div class="head"><h2 id="htitle">Historial</h2><div style="display:flex;gap:8px;align-items:center"><label for="hmes" style="margin:0">Mes</label><input type="month" id="hmes" style="width:auto"></div></div>
   <div class="kpis" id="hkpi"></div>
-  <div class="box"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Ventas por día</b><div class="leg"><span style="--c:var(--red)">Pollería</span><span style="--c:var(--yolk)">Minimercado</span></div></div><div class="fig" id="hfig"><svg id="hsvg" role="img" aria-label="Ventas por día del mes"></svg></div></div>
+  <div class="box"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>Ventas por día</b><div class="leg" id="hleg"></div></div><div class="fig" id="hfig"><svg id="hsvg" role="img" aria-label="Ventas por día del mes"></svg></div></div>
   <div class="hgrid">
     <div><h3 style="font-size:24px;margin-bottom:8px">Día por día</h3><p class="mut" style="margin:0 0 8px;font-size:14px">Tocá un día para ver cada venta.</p>
       <div class="scroll"><table class="stack"><thead><tr><th>Día</th><th class="r">Ventas</th><th class="r">Efectivo</th><th class="r">QR</th><th class="r">Posnet</th><th class="r">Total</th><th class="r">Cierre</th></tr></thead><tbody id="htab"></tbody></table></div></div>
@@ -385,6 +387,8 @@ const DIAS=['dom','lun','mar','mié','jue','vie','sáb'];
 const pdate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const dlabel=s=>{const d=pdate(s);return DIAS[d.getDay()]+' '+d.getDate()};
 const PAY={efectivo:'Efectivo',qr:'QR Personal Pay',posnet:'Posnet MP'};
+const AREAS=[['polleria','Pollería','var(--red)'],['mercado','Minimercado','var(--yolk)'],['golosinas','Golosinas','var(--gol)'],['limpieza','Art. limpieza','var(--lim)'],['bebidas','Bebidas','var(--beb)']];
+const AK=AREAS.map(a=>a[0]),areaOf=a=>AK.includes(a)?a:'mercado',AN=a=>AREAS.find(x=>x[0]===areaOf(a))[1],AC=a=>AREAS.find(x=>x[0]===areaOf(a))[2];
 const BILLS=[20000,10000,2000,1000,500,200,100,50,20,10];
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
@@ -439,14 +443,14 @@ addEventListener('hashchange',()=>{if(location.hash==='#ticket')return;go()});
 function render(){header();if(view==='vender')rVender();if(view==='stock')rStock();if(view==='despostada')rDesp();if(view==='cierre')rCierre();if(view==='historial')rHist()}
 
 function daySales(d){return SM.filter(s=>s.date===d)}
-function sum(list){const o={total:0,efectivo:0,qr:0,posnet:0,polleria:0,mercado:0,n:list.length};list.forEach(s=>{o.total+=s.total;o[s.pay]=(o[s.pay]||0)+s.total;(s.items||[]).forEach(i=>{o[i.area==='mercado'?'mercado':'polleria']+=i.qty*i.price})});return o}
+function sum(list){const o={total:0,efectivo:0,qr:0,posnet:0,n:list.length};AK.forEach(k=>o[k]=0);list.forEach(s=>{o.total+=s.total;o[s.pay]=(o[s.pay]||0)+s.total;(s.items||[]).forEach(i=>{o[areaOf(i.area)]+=i.qty*i.price})});return o}
 function header(){const t=today(),d=pdate(t),s=sum(daySales(t));$('#hdate').textContent='Hoy, '+DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()];$('#htot').textContent=$m(s.total);$('#hcount').textContent=s.n?(s.n+(s.n===1?' venta':' ventas')+(C[t]?' · caja cerrada':'')):'sin ventas todavía'}
 
 /* ---------- VENDER ---------- */
 function rVender(){
   const q=$('#vq').value.trim().toLowerCase();
-  const list=sellable().filter(p=>(vArea==='todo'||p.area===vArea)&&(!q||p.name.toLowerCase().includes(q)));
-  $('#vgrid').innerHTML=list.length?list.map(p=>{const low=p.stock<=(p.min||0);return `<button class="pt${p.area==='polleria'?' po':''}" data-id="${esc(p.id)}"><b>${esc(p.name)}</b><small class="${low?'low':''}">${p.stock<=0?'Sin stock':'Quedan '+esc(qf(p,p.stock))}</small><span class="pr num">${$m(p.price)}${p.unit==='kg'?'<small> /kg</small>':''}</span></button>`}).join(''):`<div class="empty" style="grid-column:1/-1">${P.length?'No hay productos con ese nombre.':'Todavía no cargaste productos. Andá a <a href="#stock">Stock</a> para agregarlos.'}</div>`;
+  const list=sellable().filter(p=>(vArea==='todo'||areaOf(p.area)===vArea)&&(!q||p.name.toLowerCase().includes(q)));
+  $('#vgrid').innerHTML=list.length?list.map(p=>{const low=p.stock<=(p.min||0);return `<button class="pt${p.area==='polleria'?' po':''}" data-id="${esc(p.id)}"><span class="cat" style="--c:${AC(p.area)}">${esc(AN(p.area))}</span><b>${esc(p.name)}</b><small class="${low?'low':''}">${p.stock<=0?'Sin stock':'Quedan '+esc(qf(p,p.stock))}</small><span class="pr num">${$m(p.price)}${p.unit==='kg'?'<small> /kg</small>':''}</span></button>`}).join(''):`<div class="empty" style="grid-column:1/-1">${P.length?'No hay productos con ese nombre.':'Todavía no cargaste productos. Andá a <a href="#stock">Stock</a> para agregarlos.'}</div>`;
   $('#vsub').textContent=sellable().length+' productos a la venta';
   rTicket();
   const t=today(),ds=daySales(t).sort((a,b)=>b.ts-a.ts),s=sum(ds);
@@ -497,17 +501,17 @@ $('#vlist').addEventListener('click',async e=>{const id=e.target.dataset.anu;if(
 
 /* ---------- STOCK ---------- */
 function rStock(){
-  const list=P.filter(p=>p.area===sArea).sort((a,b)=>(b.raw?1:0)-(a.raw?1:0)||a.name.localeCompare(b.name,'es'));
+  const list=P.filter(p=>areaOf(p.area)===sArea).sort((a,b)=>(b.raw?1:0)-(a.raw?1:0)||a.name.localeCompare(b.name,'es'));
   const low=list.filter(p=>!p.raw&&p.stock<=(p.min||0));
   const val=list.reduce((a,p)=>a+Math.max(0,p.stock)*(p.cost||0),0),vv=list.reduce((a,p)=>a+(p.raw?0:Math.max(0,p.stock)*(p.price||0)),0);
   const r=raw();
   $('#skpi').innerHTML=`<div class="kpi${low.length?' hot':''}"><small>Bajo el mínimo</small><b>${low.length} ${low.length===1?'producto':'productos'}</b></div><div class="kpi"><small>Mercadería a costo</small><b class="num">${$m(val)}</b></div><div class="kpi"><small>Valor a precio de venta</small><b class="num">${$m(vv)}</b></div>`+(sArea==='polleria'&&r?`<div class="kpi"><small>Cajas en cámara</small><b class="num">${kgf(r.stock/(r.kgCaja||20))} (${kgf(r.stock)} kg)</b></div>`:'');
   $('#stab').innerHTML=list.length?list.map(p=>{const lowp=!p.raw&&p.stock<=(p.min||0),ref=Math.max(p.min*3||1,p.stock,1),mg=p.price&&p.cost?Math.round((p.price-p.cost)/p.price*100):null;
-    return `<tr><td data-l="Producto"><b>${esc(p.name)}</b>${p.raw?'<span class="tag" style="background:var(--ink)">sin despostar</span>':''}${lowp?'<span class="tag">reponer</span>':''}</td><td data-l="Stock" class="r num">${esc(qf(p,p.stock))}<span class="lvl"><i class="${lowp?'low':''}" style="width:${Math.max(0,Math.min(100,p.stock/ref*100))}%"></i></span></td><td data-l="Mínimo" class="r num">${p.raw?'':esc(qf(p,p.min||0))}</td><td data-l="Precio" class="r num">${p.raw?'':$m(p.price)}</td><td data-l="Costo" class="r num">${$m(p.cost)}${p.unit==='kg'?'/kg':''}</td><td data-l="Margen" class="r num">${mg==null?'':mg+' %'}</td><td class="r"><div class="acts"><button class="btn sm y" data-in="${esc(p.id)}">${p.raw?'Llegaron cajas':'Ingreso'}</button><button class="btn sm" data-ed="${esc(p.id)}">Editar</button></div></td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty">No hay productos en ${sArea==='polleria'?'pollería':'minimercado'}. Tocá “Nuevo producto”.</div></td></tr>`;
+    return `<tr><td data-l="Producto"><b>${esc(p.name)}</b>${p.raw?'<span class="tag" style="background:var(--ink)">sin despostar</span>':''}${lowp?'<span class="tag">reponer</span>':''}</td><td data-l="Stock" class="r num">${esc(qf(p,p.stock))}<span class="lvl"><i class="${lowp?'low':''}" style="width:${Math.max(0,Math.min(100,p.stock/ref*100))}%"></i></span></td><td data-l="Mínimo" class="r num">${p.raw?'':esc(qf(p,p.min||0))}</td><td data-l="Precio" class="r num">${p.raw?'':$m(p.price)}</td><td data-l="Costo" class="r num">${$m(p.cost)}${p.unit==='kg'?'/kg':''}</td><td data-l="Margen" class="r num">${mg==null?'':mg+' %'}</td><td class="r"><div class="acts"><button class="btn sm y" data-in="${esc(p.id)}">${p.raw?'Llegaron cajas':'Ingreso'}</button><button class="btn sm" data-ed="${esc(p.id)}">Editar</button></div></td></tr>`}).join(''):`<tr><td colspan="7"><div class="empty">No hay productos en ${esc(AN(sArea))}. Tocá “Nuevo producto”.</div></td></tr>`;
 }
 $('#sseg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){sArea=b.dataset.a;$$('#sseg button').forEach(x=>x.setAttribute('aria-pressed',x===b));rStock()}});
 function editProd(p){const n=!p;p=p||{area:sArea,unit:sArea==='polleria'?'kg':'u',stock:0,min:0,price:0,cost:0};
-  form(n?'Nuevo producto':'Editar producto',[{k:'name',l:'Nombre',v:p.name,ph:'Ej: Milanesa de pollo'},{k:'area',l:'Rubro',v:p.area,opts:[['polleria','Pollería'],['mercado','Minimercado']]},{k:'unit',l:'Se vende por',v:p.unit,opts:[['kg','Kilo'],['u','Unidad']]},{k:'price',l:'Precio de venta ($)',t:'number',v:p.price},{k:'cost',l:'Costo ($)',t:'number',v:p.cost,hint:'Lo que te cuesta a vos, por kilo o unidad'},{k:'stock',l:'Stock actual',t:'number',v:p.stock},{k:'min',l:'Avisar cuando quede menos de',t:'number',v:p.min}],o=>{
+  form(n?'Nuevo producto':'Editar producto',[{k:'name',l:'Nombre',v:p.name,ph:'Ej: Milanesa de pollo'},{k:'area',l:'Rubro',v:p.area,opts:AREAS.map(a=>[a[0],a[1]])},{k:'unit',l:'Se vende por',v:p.unit,opts:[['kg','Kilo'],['u','Unidad']]},{k:'price',l:'Precio de venta ($)',t:'number',v:p.price},{k:'cost',l:'Costo ($)',t:'number',v:p.cost,hint:'Lo que te cuesta a vos, por kilo o unidad'},{k:'stock',l:'Stock actual',t:'number',v:p.stock},{k:'min',l:'Avisar cuando quede menos de',t:'number',v:p.min}],o=>{
     if(!o.name){toast('Falta el nombre');return false}
     const id=p.id||uid('p');St.set('products',id,{...p,...o,raw:!!p.raw}).then(()=>toast(n?'Producto agregado':'Cambios guardados'),err)},
     n?'':'<button type="button" class="btn" id="fdel" style="margin-right:auto;color:var(--redk)">Eliminar</button>');
@@ -577,7 +581,7 @@ function rCierre(){
   $('#cgast').innerHTML=gs.length?gs.map(g=>`<div class="gl"><span>${esc(g.desc)}</span><span style="display:flex;gap:8px;align-items:center"><b class="num">−${$m(g.monto)}</b><button class="x" data-gd="${esc(g.id)}" aria-label="Borrar gasto">×</button></span></div>`).join(''):`<p class="mut" style="margin:6px 0 0">Pagos a proveedores, retiros, compras chicas… todo lo que salió de la caja.</p>`;
   const qa=$('#cqr').value,pa=$('#cpos').value;
   const ln=(l,v,cls='')=>`<div class="zl ${cls}"><span>${l}</span><b class="num">${v}</b></div>`;
-  $('#czl').innerHTML=ln('Ventas del día ('+s.n+')',$m(s.total))+ln('· Pollería',$m(s.polleria))+ln('· Minimercado',$m(s.mercado))+
+  $('#czl').innerHTML=ln('Ventas del día ('+s.n+')',$m(s.total))+AREAS.filter(a=>s[a[0]]||a[0]==='polleria'||a[0]==='mercado').map(a=>ln('· '+a[1],$m(s[a[0]]))).join('')+
     ln('Efectivo',$m(s.efectivo),'s')+ln('QR Personal Pay',$m(s.qr)+(qa!==''?(num(qa)===Math.round(s.qr)?' ✓':' ≠ '+$m(qa)):''))+ln('Posnet Mercado Pago',$m(s.posnet)+(pa!==''?(num(pa)===Math.round(s.posnet)?' ✓':' ≠ '+$m(pa)):''))+
     ln('Fondo inicial','+ '+$m(fon),'s')+ln('Ventas en efectivo','+ '+$m(s.efectivo))+ln('Gastos y retiros','− '+$m(gt))+ln('Debería haber',$m(esp),'s')+ln('Contaste',$m(cont));
   const box=$('#cdiff');box.className='diff'+(Math.round(dif)<0?' bad':Math.round(dif)>0?' plus':'');
@@ -606,13 +610,13 @@ function rHist(){
   if(!list){$('#hkpi').innerHTML='<div class="kpi"><small>Cargando ventas…</small><b>…</b></div>';$('#htab').innerHTML='';$('#htop').innerHTML='';drawH([],nd,m);return}
   const s=sum(list),days={};list.forEach(x=>(days[x.date]??=[]).push(x));
   const dk=Object.keys(days).sort(),best=dk.reduce((b,d)=>{const t=sum(days[d]).total;return t>b[1]?[d,t]:b},['',0]);
-  const pp=s.total?Math.round(s.polleria/(s.polleria+s.mercado||1)*100):0;
-  $('#hkpi').innerHTML=`<div class="kpi hot"><small>Vendido en el mes</small><b class="num">${$m(s.total)}</b></div><div class="kpi"><small>Promedio por día (${dk.length} ${dk.length===1?'día':'días'})</small><b class="num">${$m(dk.length?s.total/dk.length:0)}</b></div><div class="kpi"><small>Mejor día</small><b class="num">${best[0]?esc(dlabel(best[0]))+' · '+$m(best[1]):'—'}</b></div><div class="kpi"><small>Pollería ${pp} % · Minimercado ${s.total?100-pp:0} %</small><div class="split"><i style="width:${pp}%;background:var(--red)"></i><i style="width:${s.total?100-pp:0}%;background:var(--yolk)"></i></div><small style="margin-top:6px">Efectivo ${$m(s.efectivo)} · QR ${$m(s.qr)} · Posnet ${$m(s.posnet)}</small></div>`;
+  const at=AK.reduce((a,k)=>a+s[k],0)||1,pc=k=>Math.round(s[k]/at*100);
+  $('#hkpi').innerHTML=`<div class="kpi hot"><small>Vendido en el mes</small><b class="num">${$m(s.total)}</b></div><div class="kpi"><small>Promedio por día (${dk.length} ${dk.length===1?'día':'días'})</small><b class="num">${$m(dk.length?s.total/dk.length:0)}</b></div><div class="kpi"><small>Mejor día</small><b class="num">${best[0]?esc(dlabel(best[0]))+' · '+$m(best[1]):'—'}</b></div><div class="kpi"><small>${AREAS.filter(a=>s[a[0]]).map(a=>esc(a[1])+' '+pc(a[0])+' %').join(' · ')||'Ventas por rubro'}</small><div class="split">${AREAS.map(a=>s[a[0]]?`<i style="width:${s[a[0]]/at*100}%;background:${a[2]}"></i>`:'').join('')}</div><small style="margin-top:6px">Efectivo ${$m(s.efectivo)} · QR ${$m(s.qr)} · Posnet ${$m(s.posnet)}</small></div>`;
   $('#htab').innerHTML=dk.length?[...dk].reverse().map(d=>{const t=sum(days[d]),c=C[d];const det=openDay===d?`<tr class="det"><td colspan="7">${days[d].sort((a,b)=>a.ts-b.ts).map(x=>`<div class="gl"><span class="num">${new Date(x.ts).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</span><span style="flex:1">${esc((x.items||[]).map(i=>i.name+' '+(i.unit==='kg'?kgf(i.qty)+'kg':'×'+kgf(i.qty))).join(', '))}</span><span>${esc(PAY[x.pay]||'')}</span><b class="num">${$m(x.total)}</b></div>`).join('')}</td></tr>`:'';
     return `<tr class="day" data-day="${esc(d)}"><td data-l="Día"><b>${esc(dlabel(d))}</b></td><td data-l="Ventas" class="r num">${t.n}</td><td data-l="Efectivo" class="r num">${$m(t.efectivo)}</td><td data-l="QR" class="r num">${$m(t.qr)}</td><td data-l="Posnet" class="r num">${$m(t.posnet)}</td><td data-l="Total" class="r num"><b>${$m(t.total)}</b></td><td data-l="Cierre" class="r num">${c?(c.diferencia===0?'Justa':(c.diferencia>0?'+':'')+$m(c.diferencia)):'<span class="mut">sin cerrar</span>'}</td></tr>`+det}).join(''):`<tr><td colspan="7"><div class="empty">No hay ventas registradas en ${MESES[mo-1]}.</div></td></tr>`;
   const agg={};list.forEach(x=>(x.items||[]).forEach(i=>{const a=agg[i.name]??={n:i.name,v:0,q:0,u:i.unit,ar:i.area};a.v+=i.qty*i.price;a.q+=i.qty}));
   const tp=Object.values(agg).sort((a,b)=>b.v-a.v).slice(0,10),mx=tp[0]?.v||1;
-  $('#htop').innerHTML=tp.length?tp.map(a=>`<span>${esc(a.n)}<br><small class="mut">${esc(a.u==='kg'?kgf(a.q)+' kg':kgf(a.q)+' u')}</small></span><i class="${a.ar==='mercado'?'m':''}" style="width:${a.v/mx*100}%"></i><b class="num">${$m(a.v)}</b>`).join(''):'<p class="mut" style="grid-column:1/-1">Sin datos este mes.</p>';
+  $('#htop').innerHTML=tp.length?tp.map(a=>`<span>${esc(a.n)}<br><small class="mut">${esc(a.u==='kg'?kgf(a.q)+' kg':kgf(a.q)+' u')}</small></span><i style="width:${a.v/mx*100}%;background:${AC(a.ar)}"></i><b class="num">${$m(a.v)}</b>`).join(''):'<p class="mut" style="grid-column:1/-1">Sin datos este mes.</p>';
   drawH(list,nd,m);
 }
 $('#htab').addEventListener('click',e=>{const r=e.target.closest('[data-day]');if(r){openDay=openDay===r.dataset.day?null:r.dataset.day;rHist()}});
@@ -620,12 +624,12 @@ let hList=[],hN=30,hM='';
 function drawH(list,nd,m){hList=list;hN=nd;hM=m;draw()}
 const svg=$('#hsvg');
 function draw(){const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;const L=W<520?44:64,R=10,T=18,B=28,pw=W-L-R,ph=Hh-T-B;
-  const byD=Array.from({length:hN},()=>[0,0]);hList.forEach(x=>{const d=+x.date.slice(8)-1;(x.items||[]).forEach(i=>byD[d][i.area==='mercado'?1:0]+=i.qty*i.price)});
-  const mx=Math.max(10000,...byD.map(v=>v[0]+v[1])),step=10**Math.floor(Math.log10(mx)),nice=Math.ceil(mx/step)*step,bw=pw/hN,tw=Math.max(2,bw*.7);
+  const byD=Array.from({length:hN},()=>AK.map(()=>0));hList.forEach(x=>{const d=+x.date.slice(8)-1;(x.items||[]).forEach(i=>byD[d][AK.indexOf(areaOf(i.area))]+=i.qty*i.price)});const tot=v=>v.reduce((a,b)=>a+b,0);
+  const mx=Math.max(10000,...byD.map(tot)),step=10**Math.floor(Math.log10(mx)),nice=Math.ceil(mx/step)*step,bw=pw/hN,tw=Math.max(2,bw*.7);
   const y=v=>T+ph-v/nice*ph;let o='';
   [0,.5,1].forEach(f=>{const v=nice*f;o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${W<520?(v>=1e6?(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+'M':Math.round(v/1000)+'k'):esc($m(v))}</text>`});
   const td=hM===mon(today())?+today().slice(8):0;
-  byD.forEach((v,i)=>{const x=L+i*bw+(bw-tw)/2;if(v[0])o+=`<rect x="${x}" y="${y(v[0])}" width="${tw}" height="${y(0)-y(v[0])}" fill="var(--red)" rx="2"/>`;if(v[1])o+=`<rect x="${x}" y="${y(v[0]+v[1])}" width="${tw}" height="${y(v[0])-y(v[0]+v[1])}" fill="var(--yolk)" rx="2"/>`;
+  byD.forEach((v,i)=>{const x=L+i*bw+(bw-tw)/2;let acc=0;v.forEach((val,k)=>{if(!val)return;o+=`<rect x="${x}" y="${y(acc+val)}" width="${tw}" height="${y(acc)-y(acc+val)}" fill="${AREAS[k][2]}"/>`;acc+=val});
     const lab=W<520?(i===0||(i+1)%5===0):(i===0||(i+1)%(bw<22?2:1)===0);if(lab||i+1===td)o+=`<text x="${L+i*bw+bw/2}" y="${Hh-8}" text-anchor="middle" ${i+1===td?'style="fill:var(--ink);font-weight:700"':''}>${i+1}</text>`});
   svg.innerHTML=o}
 const ro=new ResizeObserver(draw);ro.observe(svg);
@@ -639,6 +643,9 @@ function startSubs(){
   St.sub('cierres',null,null,r=>{C={};r.forEach(c=>C[c.date]=c);render()});
   St.sub('despostes',null,null,r=>{D=r;if(view==='despostada')rDesp()});
 }
+$('#vseg').innerHTML='<button data-a="todo" aria-pressed="true">Todo</button>'+AREAS.map(a=>`<button data-a="${a[0]}" aria-pressed="false">${a[1]}</button>`).join('');
+$('#sseg').innerHTML=AREAS.map((a,i)=>`<button data-a="${a[0]}" aria-pressed="${i===0}">${a[1]}</button>`).join('');
+$('#hleg').innerHTML=AREAS.map(a=>`<span style="--c:${a[2]}">${a[1]}</span>`).join('');
 $('#hmes').value=mon(today());$('#hmes').max=mon(today());
 go();
 let started=false;
