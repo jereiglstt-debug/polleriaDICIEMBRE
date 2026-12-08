@@ -413,7 +413,8 @@ addEventListener('hashchange',()=>{if(location.hash==='#ticket')return;go()});
 function render(){header();if(view==='vender')rVender();if(view==='stock')rStock();if(view==='cierre')rCierre();if(view==='historial')rHist()}
 
 function daySales(d){return SM.filter(s=>s.date===d)}
-function sum(list){const o={total:0,efectivo:0,qr:0,posnet:0,n:list.length};AK.forEach(k=>o[k]=0);list.forEach(s=>{o.total+=s.total;if(s.pays)PK.forEach(k=>o[k]+=+s.pays[k]||0);else o[s.pay]=(o[s.pay]||0)+s.total;(s.items||[]).forEach(i=>{o[areaOf(i.area)]+=i.qty*i.price})});return o}
+const LT=i=>i.amt!=null?+i.amt:i.qty*i.price;
+function sum(list){const o={total:0,efectivo:0,qr:0,posnet:0,n:list.length};AK.forEach(k=>o[k]=0);list.forEach(s=>{o.total+=s.total;if(s.pays)PK.forEach(k=>o[k]+=+s.pays[k]||0);else o[s.pay]=(o[s.pay]||0)+s.total;(s.items||[]).forEach(i=>{o[areaOf(i.area)]+=LT(i)})});return o}
 function header(){const t=today(),d=pdate(t),s=sum(daySales(t));$('#hdate').textContent='Hoy, '+DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()];$('#htot').textContent=$m(s.total);$('#hcount').textContent=s.n?(s.n+(s.n===1?' venta':' ventas')+(C[t]?' · caja cerrada':'')):'sin ventas todavía'}
 
 /* ---------- VENDER ---------- */
@@ -429,8 +430,8 @@ function rVender(){
 }
 function splitVals(){const o={};PK.forEach(k=>o[k]=Math.round(num($(`#tsplit [data-sp="${k}"]`).value)));return o}
 function rTicket(){
-  const tot=cart.reduce((a,i)=>a+i.qty*i.price,0);
-  $('#tlines').innerHTML=cart.length?cart.map((i,k)=>`<div class="li"><span>${esc(i.name)}<em>${$m(i.price)}${i.unit==='kg'?' /kg':' c/u'}</em></span><input type="number" data-q="${k}" value="${i.qty}" step="${i.unit==='kg'?'0.05':'1'}" min="0" inputmode="decimal" aria-label="Cantidad ${esc(i.name)}"><b class="num">${$m(i.qty*i.price)}</b><button class="x" data-rm="${k}" aria-label="Quitar">×</button></div>`).join(''):`<p class="mut" style="margin:10px 0">Tocá un producto para sumarlo.</p>`;
+  const tot=cart.reduce((a,i)=>a+LT(i),0);
+  $('#tlines').innerHTML=cart.length?cart.map((i,k)=>`<div class="li"><span>${esc(i.name)}<em>${$m(i.price)}${i.unit==='kg'?' /kg':' c/u'}</em></span><input type="number" data-q="${k}" value="${i.qty}" step="${i.unit==='kg'?'0.05':'1'}" min="0" inputmode="decimal" aria-label="Cantidad ${esc(i.name)}"><b class="num">${$m(LT(i))}</b><button class="x" data-rm="${k}" aria-label="Quitar">×</button></div>`).join(''):`<p class="mut" style="margin:10px 0">Tocá un producto para sumarlo.</p>`;
   $('#ttot').textContent=$m(tot);$('#tkn').textContent=cart.length?cart.length+(cart.length===1?' ítem':' ítems'):'vacío';
   $('#mbt').textContent=$m(tot);$('#mbn').textContent=cart.length?'Ticket · '+cart.length+(cart.length===1?' ítem':' ítems'):'Ticket vacío';
   const T=Math.round(tot),sp=splitVals(),sps=PK.reduce((a,k)=>a+sp[k],0),mix=pay==='mixto';
@@ -442,25 +443,26 @@ function rTicket(){
   const pg=num($('#tpaga').value);$('#tvuel').textContent=pg?(pg>=cashDue?$m(pg-cashDue):'falta '+$m(cashDue-pg)):'—';
   $$('#tpay button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===pay));
 }
-function addCart(p,qty){const i=cart.find(x=>x.pid===p.id);if(i)i.qty=+(i.qty+qty).toFixed(3);else cart.push({pid:p.id,name:p.name,area:p.area,unit:p.unit,price:p.price,qty});rTicket()}
+function addCart(p,qty,amt){const i=cart.find(x=>x.pid===p.id);if(i){const prev=LT(i);i.qty=+(i.qty+qty).toFixed(3);if(amt!=null||i.amt!=null)i.amt=Math.round(prev+(amt!=null?amt:qty*p.price));}else{const l={pid:p.id,name:p.name,area:p.area,unit:p.unit,price:p.price,qty};if(amt!=null)l.amt=Math.round(amt);cart.push(l)}rTicket()}
 $('#vgrid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const p=prod(b.dataset.id);if(!p)return;
   if(p.unit!=='kg'){addCart(p,1);return}
   openDlg(`<h3>${esc(p.name)}</h3><p class="mut" style="margin-top:-6px">${$m(p.price)} el kilo</p><div class="row2"><div><label for="kq">Kilos</label><input id="kq" type="number" step="0.05" min="0" inputmode="decimal" placeholder="0,000"></div><div><label for="kp">o importe en $</label><input id="kp" type="number" min="0" inputmode="numeric" placeholder="$"></div></div><div class="quick">${[.5,1,1.5,2,3].map(k=>`<button class="btn sm" data-k="${k}">${kgf(k)} kg</button>`).join('')}</div><p class="num" id="kres" style="font-size:20px;margin:14px 0 0">Total: $ 0</p><div class="ft"><button class="btn" data-n>Cancelar</button><button class="btn pri" data-y>Agregar</button></div>`,d=>{
     const kq=d.querySelector('#kq'),kp=d.querySelector('#kp'),res=d.querySelector('#kres');
-    const upd=()=>res.textContent='Total: '+$m(num(kq.value)*p.price);
+    const byAmt=()=>kp.value!==''&&num(kp.value)>0;
+    const upd=()=>res.textContent='Total: '+$m(byAmt()?num(kp.value):num(kq.value)*p.price);
     kq.oninput=()=>{kp.value='';upd()};kp.oninput=()=>{kq.value=p.price?(num(kp.value)/p.price).toFixed(3):'';upd()};
     d.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kq.value=b.dataset.k;kp.value='';upd()});
     d.querySelector('[data-n]').onclick=closeDlg;
-    const ok=()=>{const q=num(kq.value);if(q>0){addCart(p,q);closeDlg()}else kq.focus()};
+    const ok=()=>{const q=num(kq.value);if(q>0){addCart(p,q,byAmt()?num(kp.value):undefined);closeDlg()}else kq.focus()};
     d.querySelector('[data-y]').onclick=ok;d.addEventListener('keydown',e=>{if(e.key==='Enter')ok()});
   });
 });
-$('#tlines').addEventListener('change',e=>{const k=e.target.dataset.q;if(k==null)return;const q=num(e.target.value);if(q<=0)cart.splice(k,1);else cart[k].qty=q;rTicket()});
+$('#tlines').addEventListener('change',e=>{const k=e.target.dataset.q;if(k==null)return;const q=num(e.target.value);if(q<=0)cart.splice(k,1);else{cart[k].qty=q;delete cart[k].amt}rTicket()});
 $('#tlines').addEventListener('click',e=>{const k=e.target.dataset.rm;if(k!=null){cart.splice(k,1);rTicket()}});
 $('#tpay').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){pay=b.dataset.p;rTicket()}});
 $('#tpaga').addEventListener('input',rTicket);
 $('#tsplit').addEventListener('input',rTicket);
-$('#tsplit').addEventListener('focusin',e=>{const i=e.target;if(!i.dataset.sp||i.value!=='')return;const T=Math.round(cart.reduce((a,x)=>a+x.qty*x.price,0)),sp=splitVals(),r=T-PK.reduce((a,k)=>a+sp[k],0);if(r>0){i.value=r;rTicket();i.select()}});
+$('#tsplit').addEventListener('focusin',e=>{const i=e.target;if(!i.dataset.sp||i.value!=='')return;const T=Math.round(cart.reduce((a,x)=>a+LT(x),0)),sp=splitVals(),r=T-PK.reduce((a,k)=>a+sp[k],0);if(r>0){i.value=r;rTicket();i.select()}});
 const clearSplit=()=>$$('#tsplit input').forEach(i=>i.value='');
 $('#tclr').onclick=()=>{cart=[];$('#tpaga').value='';clearSplit();rTicket()};
 $('#vq').addEventListener('input',rVender);
@@ -469,7 +471,7 @@ async function moveStock(items,sign){for(const i of items){const p=prod(i.pid);i
 $('#tgo').onclick=async()=>{
   if(!cart.length)return;const t=today();
   if(C[t]&&!await ask('La caja de hoy ya está cerrada','Si cobrás esta venta, vas a tener que volver a guardar el cierre de hoy.','Cobrar igual'))return;
-  const items=cart.map(i=>({...i,qty:+i.qty.toFixed(3)})),total=Math.round(items.reduce((a,i)=>a+i.qty*i.price,0));
+  const items=cart.map(i=>({...i,qty:+i.qty.toFixed(3)})),total=Math.round(items.reduce((a,i)=>a+LT(i),0));
   const id=uid('v'),s={date:t,month:mon(t),ts:Date.now(),items,total,pay};
   if(pay==='mixto'){const sp=splitVals();if(PK.reduce((a,k)=>a+sp[k],0)!==total){toast('Los montos no suman '+$m(total));return}
     const used=PK.filter(k=>sp[k]>0);if(used.length===1)s.pay=used[0];else{s.pays={};used.forEach(k=>s.pays[k]=sp[k])}}
@@ -562,7 +564,7 @@ function rHist(){
   $('#hkpi').innerHTML=`<div class="kpi hot"><small>Vendido en el mes</small><b class="num">${$m(s.total)}</b></div><div class="kpi"><small>Promedio por día (${dk.length} ${dk.length===1?'día':'días'})</small><b class="num">${$m(dk.length?s.total/dk.length:0)}</b></div><div class="kpi"><small>Mejor día</small><b class="num">${best[0]?esc(dlabel(best[0]))+' · '+$m(best[1]):'—'}</b></div><div class="kpi"><small>${AREAS.filter(a=>s[a[0]]).map(a=>esc(a[1])+' '+pc(a[0])+' %').join(' · ')||'Ventas por rubro'}</small><div class="split">${AREAS.map(a=>s[a[0]]?`<i style="width:${s[a[0]]/at*100}%;background:${a[2]}"></i>`:'').join('')}</div><small style="margin-top:6px">Efectivo ${$m(s.efectivo)} · QR ${$m(s.qr)} · Posnet ${$m(s.posnet)}</small></div>`;
   $('#htab').innerHTML=dk.length?[...dk].reverse().map(d=>{const t=sum(days[d]),c=C[d];const det=openDay===d?`<tr class="det"><td colspan="7">${days[d].sort((a,b)=>a.ts-b.ts).map(x=>`<div class="gl"><span class="num">${new Date(x.ts).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}</span><span style="flex:1">${esc((x.items||[]).map(i=>i.name+' '+(i.unit==='kg'?kgf(i.qty)+'kg':'×'+kgf(i.qty))).join(', '))}</span><span>${esc(payLbl(x))}</span><b class="num">${$m(x.total)}</b></div>`).join('')}</td></tr>`:'';
     return `<tr class="day" data-day="${esc(d)}"><td data-l="Día"><b>${esc(dlabel(d))}</b></td><td data-l="Ventas" class="r num">${t.n}</td><td data-l="Efectivo" class="r num">${$m(t.efectivo)}</td><td data-l="QR" class="r num">${$m(t.qr)}</td><td data-l="Posnet" class="r num">${$m(t.posnet)}</td><td data-l="Total" class="r num"><b>${$m(t.total)}</b></td><td data-l="Cierre" class="r num">${c?(c.diferencia===0?'Justa':(c.diferencia>0?'+':'')+$m(c.diferencia)):'<span class="mut">sin cerrar</span>'}</td></tr>`+det}).join(''):`<tr><td colspan="7"><div class="empty">No hay ventas registradas en ${MESES[mo-1]}.</div></td></tr>`;
-  const agg={};list.forEach(x=>(x.items||[]).forEach(i=>{const a=agg[i.name]??={n:i.name,v:0,q:0,u:i.unit,ar:i.area};a.v+=i.qty*i.price;a.q+=i.qty}));
+  const agg={};list.forEach(x=>(x.items||[]).forEach(i=>{const a=agg[i.name]??={n:i.name,v:0,q:0,u:i.unit,ar:i.area};a.v+=LT(i);a.q+=i.qty}));
   const tp=Object.values(agg).sort((a,b)=>b.v-a.v).slice(0,10),mx=tp[0]?.v||1;
   $('#htop').innerHTML=tp.length?tp.map(a=>`<span>${esc(a.n)}<br><small class="mut">${esc(a.u==='kg'?kgf(a.q)+' kg':kgf(a.q)+' u')}</small></span><i style="width:${a.v/mx*100}%;background:${AC(a.ar)}"></i><b class="num">${$m(a.v)}</b>`).join(''):'<p class="mut" style="grid-column:1/-1">Sin datos este mes.</p>';
   drawH(list,nd,m);
@@ -572,7 +574,7 @@ let hList=[],hN=30,hM='';
 function drawH(list,nd,m){hList=list;hN=nd;hM=m;draw()}
 const svg=$('#hsvg');
 function draw(){const W=svg.clientWidth,Hh=svg.clientHeight;if(!W)return;const L=W<520?44:64,R=10,T=18,B=28,pw=W-L-R,ph=Hh-T-B;
-  const byD=Array.from({length:hN},()=>AK.map(()=>0));hList.forEach(x=>{const d=+x.date.slice(8)-1;(x.items||[]).forEach(i=>byD[d][AK.indexOf(areaOf(i.area))]+=i.qty*i.price)});const tot=v=>v.reduce((a,b)=>a+b,0);
+  const byD=Array.from({length:hN},()=>AK.map(()=>0));hList.forEach(x=>{const d=+x.date.slice(8)-1;(x.items||[]).forEach(i=>byD[d][AK.indexOf(areaOf(i.area))]+=LT(i))});const tot=v=>v.reduce((a,b)=>a+b,0);
   const mx=Math.max(10000,...byD.map(tot)),step=10**Math.floor(Math.log10(mx)),nice=Math.ceil(mx/step)*step,bw=pw/hN,tw=Math.max(2,bw*.7);
   const y=v=>T+ph-v/nice*ph;let o='';
   [0,.5,1].forEach(f=>{const v=nice*f;o+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end">${W<520?(v>=1e6?(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+'M':Math.round(v/1000)+'k'):esc($m(v))}</text>`});
